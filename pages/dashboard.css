@@ -157,3 +157,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .route-link:hover { background: #eef2ff; }
 .mode-row { margin-top: 4px; }
 #map { width: 100%; height: 100%; }
+
+/* ===== 지도 출처 표기 (OSM / ODbL) ===== */
+@media (min-width: 801px) { .layout { height: calc(100vh - 72px - 28px); } }
+.attribution { text-align: center; font-size: 0.75rem; color: var(--muted); padding: 4px 0 8px; }
+.attribution a { color: inherit; }
+#graph-container img { width: 100%; display: block; margin-bottom: 12px; }
