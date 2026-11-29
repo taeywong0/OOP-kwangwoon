@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# 테스트 결과물
+test/output/
+
+# 개인 설정 / 비밀 정보 (push 금지)
+.vscode/
+.env
+CLAUDE.md
