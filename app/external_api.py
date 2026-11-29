@@ -14,7 +14,10 @@ class ExternalLocationAPI:
     def __init__(self):
         # HTML에서 카카오 지도 SDK를 libraries=services 옵션으로 먼저 로드해야 합니다.
         try:
-            self._geocoder = window.kakao.maps.services.Geocoder.new()
+            services = window.kakao.maps.services
+            self._geocoder = services.Geocoder.new()
+            places_cls = getattr(services, "Places", None)
+            self._places = places_cls.new() if places_cls is not None else None
         except Exception as exc:
             raise RuntimeError(
                 "카카오 지도 SDK를 사용할 수 없습니다. JavaScript 키, "
@@ -35,39 +38,86 @@ class ExternalLocationAPI:
             raise ValueError("위도 또는 경도 범위를 벗어났습니다.")
         return lat, lon
 
-    def address_to_coordinates(self, address, on_success, on_error):
-        """비동기 주소 검색. 성공 시 {latitude, longitude, address} 전달."""
-        address = str(address).strip()
-        if not address:
-            on_error("주소를 입력하세요.")
-            return
-
+    def _run_search(self, search_fn, query, on_match, on_miss, on_error):
+        """카카오 검색(addressSearch / keywordSearch) 공통 비동기 호출 및 FFI 프록시 정리."""
         proxy = None
 
         def received(results, status, *_):  # 카카오는 (result, status, pagination) 3개 전달
             try:
-                expected = window.kakao.maps.services.Status.OK
-                if status != expected or len(results) == 0:
-                    on_error("주소를 찾을 수 없습니다. 정확한 도로명/지번 주소를 입력하세요.")
-                    return
-
-                first = results[0]
-                on_success({
-                    "latitude": float(first.y),  # 카카오 y = 위도
-                    "longitude": float(first.x), # 카카오 x = 경도
-                    "address": str(first.address_name),
-                })
+                services = window.kakao.maps.services
+                if status == services.Status.OK and len(results) > 0:
+                    on_match(results[0])
+                elif status == getattr(services.Status, "ERROR", object()):
+                    on_error("카카오 검색 요청 처리 중 오류가 발생했습니다.")
+                else:
+                    on_miss()
             except Exception as exc:
-                on_error(f"주소 검색 결과 처리 실패: {exc}")
+                on_error(f"검색 결과 처리 실패: {exc}")
             finally:
                 proxy.destroy()
 
         proxy = ffi.create_proxy(received)
         try:
-            self._geocoder.addressSearch(address, proxy)
+            search_fn(query, proxy)
         except Exception as exc:
             proxy.destroy()
             on_error(f"카카오 API 요청 실패: {exc}")
+
+    @staticmethod
+    def _place_label(item):
+        """장소 검색 결과에서 표시용 이름(장소명 + 도로명/지번 주소)을 조합."""
+        place_name = str(getattr(item, "place_name", "") or "").strip()
+        address = str(
+            getattr(item, "road_address_name", "")
+            or getattr(item, "address_name", "")
+            or ""
+        ).strip()
+        if place_name and address and place_name != address:
+            return f"{place_name} ({address})"
+        return place_name or address
+
+    def address_to_coordinates(self, address, on_success, on_error):
+        """비동기 위치 검색(주소 우선, 결과 없으면 장소명 키워드 검색). 성공 시 {latitude, longitude, address} 전달."""
+        query = str(address).strip()
+        if not query:
+            on_error("검색할 주소를 입력하세요. (도로명/지번 또는 장소명)")
+            return
+
+        not_found = "위치 정보를 찾을 수 없습니다. 정확한 주소나 장소명을 입력하세요."
+
+        def on_address_match(first):
+            on_success({
+                "latitude": float(first.y),  # 카카오 y = 위도
+                "longitude": float(first.x), # 카카오 x = 경도
+                "address": str(first.address_name),
+            })
+
+        def on_place_match(first):
+            on_success({
+                "latitude": float(first.y),
+                "longitude": float(first.x),
+                "address": self._place_label(first),
+            })
+
+        def fallback_to_places():
+            if self._places is None:
+                on_error(not_found)
+                return
+            self._run_search(
+                self._places.keywordSearch,
+                query,
+                on_place_match,
+                lambda: on_error(not_found),
+                on_error,
+            )
+
+        self._run_search(
+            self._geocoder.addressSearch,
+            query,
+            on_address_match,
+            fallback_to_places,
+            on_error,
+        )
 
     def get_current_location(self, on_success, on_error):
         """사용자 허용 후 브라우저 위치를 전달. 보통 HTTPS/localhost 필요."""
