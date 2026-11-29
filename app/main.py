@@ -101,7 +101,7 @@ def update_dashboard(point, label):
 
 
 def on_search(event):
-    status("주소를 검색하고 있습니다...")
+    status("위치를 검색하고 있습니다...")
     service.address_to_coordinates(
         el("input-address").value,
         lambda data: update_dashboard(data, data["address"]),

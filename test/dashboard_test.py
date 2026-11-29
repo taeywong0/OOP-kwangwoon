@@ -74,11 +74,26 @@ GEO_RESULTS = {  # 카카오 주소 검색 응답 흉내
     "서울특별시 중구 세종대로 110": [Obj(y="37.5663", x="126.9779", address_name="서울 중구 태평로1가 31")],
 }
 
+PLACE_RESULTS = {  # 카카오 키워드(장소명) 검색 응답 흉내
+    "광운대학교": [Obj(
+        y="37.6194", x="127.0598",
+        place_name="광운대학교",
+        road_address_name="서울 노원구 광운로 20",
+        address_name="서울 노원구 월계동 447-1",
+    )],
+}
+
 
 class Geocoder:
     def addressSearch(self, address, callback):
         found = GEO_RESULTS.get(address, [])
         callback(found, "OK" if found else "ZERO_RESULT", Obj())  # 실제 SDK처럼 3개 인자
+
+
+class Places:
+    def keywordSearch(self, keyword, callback):
+        found = PLACE_RESULTS.get(keyword, [])
+        callback(found, "OK" if found else "ZERO_RESULT", Obj())
 
 
 position = {"ok": True}
@@ -94,7 +109,11 @@ def get_current_position(success, error, options):
 document = Document()
 document.getElementById("mode").value = "walk"  # dashboard.html <select>의 첫 option
 window = Obj(
-    kakao=Obj(maps=Obj(services=Obj(Geocoder=Obj(new=Geocoder), Status=Obj(OK="OK")))),
+    kakao=Obj(maps=Obj(services=Obj(
+        Geocoder=Obj(new=Geocoder),
+        Places=Obj(new=Places),
+        Status=Obj(OK="OK", ZERO_RESULT="ZERO_RESULT", ERROR="ERROR"),
+    ))),
     navigator=Obj(geolocation=Obj(getCurrentPosition=get_current_position)),
     open=lambda *a: None,
 )
@@ -170,6 +189,13 @@ def main():
     assert "openstreetmap" in el("map-container").children[-1].srcdoc.lower()
     print("주소 검색:", status())
     save_snapshot("address")
+
+    # 1-2) 장소명(키워드) 검색 폴백 → 대시보드
+    el("input-address").value = "광운대학교"
+    el("btn-search-address").fire("click")
+    assert "광운대학교 (서울 노원구 광운로 20)" in status() and "가까운 정류장 10개" in status(), status()
+    assert el("station-list").innerHTML.count("<li") == 10
+    print("키워드 검색:", status())
 
     # 2) 이동수단 변경 → 길찾기 링크 갱신
     el("mode").value = "traffic"
