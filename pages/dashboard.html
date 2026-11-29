@@ -29,29 +29,39 @@
 
         <label for="input-address">주소</label>
         <div class="row">
-          <!-- 파이썬 main.py와 ID 일치화 -->
+          <!-- 파이썬 app/main.py와 ID 일치화 -->
           <input type="text" id="input-address" placeholder="예: 서울특별시 중구 세종대로 110">
-          <button type="button" id="btn-search-address" class="btn btn-sub">주소 → 좌표</button>
+          <button type="button" id="btn-search-address" class="btn btn-sub" disabled>주소 → 좌표</button>
         </div>
         <div class="row">
-          <button type="button" id="btn-current-location" class="btn btn-sub">내 위치 가져오기</button>
+          <button type="button" id="btn-current-location" class="btn btn-sub" disabled>내 위치 가져오기</button>
         </div>
+        <label for="mode">길찾기 이동수단</label>
+        <div class="row mode-row">
+          <select id="mode">
+            <option value="walk">도보</option>
+            <option value="traffic">대중교통</option>
+            <option value="car">자동차</option>
+            <option value="bicycle">자전거</option>
+          </select>
+        </div>
+        <p class="status" id="status" role="status">PyScript 초기화 중... (첫 로딩은 수십 초 걸릴 수 있습니다)</p>
       </section>
 
-      <!-- 가까운 정류장 리스트: main.py가 #station-list를 채워 넣습니다 -->
+      <!-- 가까운 정류장 리스트: app/main.py가 #station-list를 채워 넣습니다 -->
       <section class="card" id="result-box">
         <h2>가까운 정류장 리스트</h2>
         <ol class="result-list" id="station-list"></ol>
       </section>
 
-      <!-- 통계 그래프 영역: main.py가 #graph-container에 그래프를 그려줍니다 -->
+      <!-- 통계 그래프 영역: app/main.py가 #graph-container에 그래프를 그려줍니다 -->
       <section class="card" id="graph-box">
         <h2>정류장 통계 그래프</h2>
         <div id="graph-container"></div>
       </section>
     </aside>
 
-    <!-- ========== 오른쪽: 지도 (main.py가 #map-container에 지도를 그려요) ========== -->
+    <!-- ========== 오른쪽: 지도 (app/main.py가 #map-container에 folium 지도를 그려요) ========== -->
     <section class="map-area">
       <div id="map-container" style="width: 100%; height: 100%;">
         <div class="map-placeholder">
@@ -63,8 +73,13 @@
 
   </main>
 
+  <footer class="attribution">
+    지도 데이터 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>,
+    <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener noreferrer">ODbL</a> 라이선스
+  </footer>
+
   <!-- 파이썬 메인 연동 코드 -->
-  <script type="py" src="src/main.py" config="./pyscript.json"></script>
+  <script type="py" src="../app/main.py" config="./pyscript.json"></script>
 </body>
 </html>
           

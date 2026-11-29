@@ -1,0 +1,10 @@
+{
+  "packages": ["matplotlib", "folium"],
+  "files": {
+    "../app/external_api.py": "./external_api.py",
+    "../scr/stationmanager.py": "./stationmanager.py",
+    "../scr/show.py": "./show.py",
+    "../data/busStop.csv": "./busStop.csv",
+    "https://cdn.jsdelivr.net/gh/google/fonts@main/ofl/nanumgothic/NanumGothic-Regular.ttf": "./NanumGothic.ttf"
+  }
+}
