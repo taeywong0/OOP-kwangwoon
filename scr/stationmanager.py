@@ -208,7 +208,8 @@ class StationManager:
             for station in self.stations
         )
 
-        # 거리 계산 후 가장 가까운 count개만 선택 (sort 보다 효율적 / 시간 복잡도 O(N + K \log N), 여기서 K는 전체 데이터 개수)
+        # 거리 계산 후 가장 가까운 count개만 선택 (전체 정렬 O(N log N)보다 효율적)
+        # 시간 복잡도 O(N log K): N = 전체 정류장 수, K = count (크기 K의 힙만 유지)
         return heapq.nsmallest(count, with_distance, key=lambda x: x[1])
 
 
