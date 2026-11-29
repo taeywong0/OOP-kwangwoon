@@ -44,7 +44,7 @@ class ExternalLocationAPI:
 
         proxy = None
 
-        def received(results, status):
+        def received(results, status, *_):  # 카카오는 (result, status, pagination) 3개 전달
             try:
                 expected = window.kakao.maps.services.Status.OK
                 if status != expected or len(results) == 0:
