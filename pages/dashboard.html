@@ -64,10 +64,8 @@
     <!-- ========== 오른쪽: 지도 (app/main.py가 #map-container에 folium 지도를 그려요) ========== -->
     <section class="map-area">
       <div id="map-container" style="width: 100%; height: 100%;">
-        <div class="map-placeholder">
-          <p>지도</p>
-          <p>왼쪽에서 위치를 입력하거나<br><strong>[내 위치 가져오기]</strong>를 눌러주세요</p>
-        </div>
+        <!-- 첫 화면: ShowMap.show_map(전체 정류장) 결과를 미리 생성한 파일 (data/build_map_all.py) -->
+        <iframe src="../data/map_all.html" title="서울시 전체 버스정류장 지도"></iframe>
       </div>
     </section>
 

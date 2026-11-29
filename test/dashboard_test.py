@@ -124,6 +124,8 @@ def check_html_ids():
     assert 'src="../app/main.py"' in page, "main.py 경로 오류"
     assert "OpenStreetMap contributors" in page and "ODbL" in page, "OSM 출처 표기 누락"
     assert (PAGES / "../app/main.py").resolve().exists()
+    assert 'src="../data/map_all.html"' in page, "첫 화면 전체 지도 iframe 누락"
+    assert (PAGES / "../data/map_all.html").resolve().exists(), "data/build_map_all.py 실행 필요"
 
 
 def save_snapshot(name):
